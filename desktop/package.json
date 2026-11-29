@@ -1,0 +1,74 @@
+{
+  "name": "streamix-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "STREAMIX desktop application for Windows and macOS",
+  "main": "main.cjs",
+  "author": "STREAMIX",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win nsis --x64",
+    "dist:mac": "electron-builder --mac dmg zip --universal"
+  },
+  "devDependencies": {
+    "electron": "45.0.0",
+    "electron-builder": "26.16.1"
+  },
+  "build": {
+    "appId": "com.streamix.desktop",
+    "productName": "STREAMIX",
+    "directories": {
+      "output": "dist",
+      "buildResources": "assets"
+    },
+    "files": [
+      "main.cjs",
+      "offline.html",
+      "package.json",
+      "assets/icon.png"
+    ],
+    "asar": true,
+    "compression": "maximum",
+    "win": {
+      "icon": "assets/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "STREAMIX"
+    },
+    "mac": {
+      "icon": "assets/icon.icns",
+      "category": "public.app-category.entertainment",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "universal"
+          ]
+        }
+      ]
+    }
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
