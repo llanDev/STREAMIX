@@ -1,0 +1,7 @@
+name = "streamix-tmdb-api"
+main = "src/index.js"
+compatibility_date = "2026-11-29"
+workers_dev = true
+
+# A chave TMDB_API_KEY deve ser cadastrada como Secret no painel Cloudflare.
+# Nunca adicione a chave neste arquivo.
