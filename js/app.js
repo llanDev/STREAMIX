@@ -1,5 +1,5 @@
-// STREAMIX — Fase 5: TMDB, trailers e filme licenciado de demonstração.
-// O catálogo local continua funcionando sem chave TMDB.
+// STREAMIX — Fase 6: TMDB via backend protegido, trailers e filme licenciado.
+// A chave TMDB fica no Worker; o navegador conhece apenas a URL pública do proxy.
 
 const elements = {
   search: document.querySelector("#searchInput"),
@@ -64,9 +64,15 @@ const state = {
 const DEMO_VIDEO_URL = "assets/videos/streamix-preview.mp4";
 const BBB_VIDEO_URL = "https://upload.wikimedia.org/wikipedia/commons/8/88/Big_Buck_Bunny_alt.webm";
 const TMDB_IMAGE_BASE = "https://image.tmdb.org/t/p/";
-const TMDB_API_BASE = "https://api.themoviedb.org/3";
-const TMDB_KEY = String(window.STREAMIX_CONFIG?.TMDB_API_KEY || "").trim();
-const HAS_TMDB_KEY = TMDB_KEY.length > 0 && !TMDB_KEY.includes("COLE_SUA_CHAVE");
+const TMDB_PROXY_URL = String(window.STREAMIX_CONFIG?.TMDB_PROXY_URL || "").trim().replace(/\/+$/, "");
+const HAS_TMDB_PROXY = /^https:\/\//i.test(TMDB_PROXY_URL) &&
+  !TMDB_PROXY_URL.includes("COLE_A_URL") &&
+  !TMDB_PROXY_URL.includes("SEU-WORKER");
+
+function getTMDBProxyBase() {
+  if (!HAS_TMDB_PROXY) return "";
+  return TMDB_PROXY_URL.endsWith("/api") ? TMDB_PROXY_URL : `${TMDB_PROXY_URL}/api`;
+}
 let toastTimer;
 
 function loadFavorites() {
@@ -102,24 +108,49 @@ function setTMDBStatus(message, kind = "normal") {
 }
 
 async function tmdbRequest(path, params = {}, signal) {
-  if (!HAS_TMDB_KEY) {
-    throw new Error("Chave TMDB ausente. Abra js/config.js e configure TMDB_API_KEY.");
+  if (!HAS_TMDB_PROXY) {
+    throw new Error("Backend TMDB não configurado. Configure TMDB_PROXY_URL em js/config.js.");
   }
-  const url = new URL(`${TMDB_API_BASE}/${path.replace(/^\//, "")}`);
+  const safePath = String(path).replace(/^\/+/, "");
+  const url = new URL(`${getTMDBProxyBase()}/${safePath}`);
   url.search = new URLSearchParams({
-    api_key: TMDB_KEY,
     language: "pt-BR",
     include_adult: "false",
     ...params
   }).toString();
-  const response = await fetch(url, { signal });
+  const response = await fetch(url, {
+    signal,
+    headers: { Accept: "application/json" },
+    cache: "no-store"
+  });
   let body = null;
   try { body = await response.json(); } catch { /* resposta sem JSON */ }
   if (!response.ok) {
-    const detail = body?.status_message || `HTTP ${response.status}`;
-    throw new Error(`TMDB: ${detail}`);
+    const detail = body?.error || body?.status_message || `HTTP ${response.status}`;
+    throw new Error(`Serviço TMDB: ${detail}`);
   }
   return body;
+}
+
+async function checkTMDBBackend() {
+  if (!HAS_TMDB_PROXY) {
+    setTMDBStatus("Catálogo local ativo. O backend seguro do TMDB ainda precisa ser configurado.");
+    return;
+  }
+  try {
+    const response = await fetch(`${getTMDBProxyBase()}/health`, {
+      headers: { Accept: "application/json" },
+      cache: "no-store"
+    });
+    const health = await response.json().catch(() => ({}));
+    if (!response.ok || !health.configured) {
+      throw new Error(health.error || "O Worker está publicado, mas a chave TMDB ainda não foi configurada nele.");
+    }
+    setTMDBStatus("Backend seguro conectado. Use “Explorar TMDB” para consultar filmes e séries online.", "success");
+  } catch (error) {
+    console.warn("Backend TMDB indisponível:", error);
+    setTMDBStatus("Catálogo local ativo. Não foi possível conectar ao backend TMDB: " + error.message, "error");
+  }
 }
 
 function imageURL(path, size = "w500") {
@@ -154,7 +185,7 @@ function mapTMDBItem(raw) {
 }
 
 async function loadTMDBGenres() {
-  if (!HAS_TMDB_KEY) return;
+  if (!HAS_TMDB_PROXY) return;
   try {
     const [movies, shows] = await Promise.all([
       tmdbRequest("genre/movie/list"),
@@ -381,7 +412,7 @@ async function openDetails(itemId) {
   updateDetailFavoriteButton();
   if (typeof elements.dialog.showModal === "function" && !elements.dialog.open) elements.dialog.showModal();
 
-  if (item.isTMDB && HAS_TMDB_KEY) {
+  if (item.isTMDB && HAS_TMDB_PROXY) {
     try {
       const append = item.tmdbType === "movie" ? "videos,release_dates" : "videos,content_ratings";
       const details = await tmdbRequest(`${item.tmdbType}/${item.tmdbId}`, { append_to_response: append });
@@ -598,8 +629,8 @@ document.addEventListener("fullscreenchange", () => {
 
 // MODO TMDB — resultados sob demanda; o catálogo local não depende da API.
 async function showTrendingTMDB() {
-  if (!HAS_TMDB_KEY) {
-    setTMDBStatus("Para ativar a busca online, configure sua chave API V3 em js/config.js. O catálogo local continua funcionando normalmente.", "error");
+  if (!HAS_TMDB_PROXY) {
+    setTMDBStatus("Para ativar a busca online, configure o backend seguro do TMDB e a URL em js/config.js. O catálogo local continua funcionando normalmente.", "error");
     elements.tmdbStatus.scrollIntoView({ behavior: "smooth", block: "nearest" });
     return;
   }
@@ -616,7 +647,7 @@ async function showTrendingTMDB() {
     setTMDBStatus(`Mostrando ${state.tmdbResults.length} resultados em alta no TMDB. Os dados e imagens são fornecidos pelo TMDB.`, "success");
   } catch (error) {
     console.error(error);
-    setTMDBStatus(`${error.message}. Confira a chave em js/config.js e tente novamente.`, "error");
+    setTMDBStatus(`${error.message}. Confira a URL do backend e a chave secreta configurada no Worker.`, "error");
     elements.grid.innerHTML = "";
     elements.empty.hidden = false;
     elements.count.textContent = "Busca indisponível";
@@ -624,8 +655,8 @@ async function showTrendingTMDB() {
 }
 
 async function searchTMDB(query) {
-  if (!HAS_TMDB_KEY) {
-    setTMDBStatus("Configure a chave API V3 do TMDB em js/config.js para usar a pesquisa online.", "error");
+  if (!HAS_TMDB_PROXY) {
+    setTMDBStatus("Configure o backend TMDB e sua URL em js/config.js para usar a pesquisa online.", "error");
     return;
   }
   if (state.requestController) state.requestController.abort();
@@ -644,7 +675,7 @@ async function searchTMDB(query) {
   } catch (error) {
     if (error.name === "AbortError") return;
     console.error(error);
-    setTMDBStatus(`${error.message}. Confira a chave do TMDB.`, "error");
+    setTMDBStatus(`${error.message}. Confira o backend TMDB e tente novamente.`, "error");
     elements.grid.innerHTML = "";
     elements.empty.hidden = false;
     elements.count.textContent = "Busca indisponível";
@@ -652,9 +683,9 @@ async function searchTMDB(query) {
 }
 
 function switchTMDBMode() {
-  if (!state.onlineMode && !HAS_TMDB_KEY) {
-    setTMDBStatus("A pesquisa online precisa de uma chave TMDB. Configure TMDB_API_KEY em js/config.js; seu catálogo local continua ativo.", "error");
-    showToast("Configure a chave do TMDB em js/config.js para ativar a busca online.");
+  if (!state.onlineMode && !HAS_TMDB_PROXY) {
+    setTMDBStatus("A pesquisa online precisa do backend seguro TMDB. Configure TMDB_PROXY_URL em js/config.js; seu catálogo local continua ativo.", "error");
+    showToast("Configure a URL do backend TMDB em js/config.js para ativar a busca online.");
     return;
   }
   state.onlineMode = !state.onlineMode;
@@ -752,7 +783,5 @@ elements.grid.addEventListener("keydown", (event) => {
 });
 
 loadCatalog();
-if (!HAS_TMDB_KEY) {
-  setTMDBStatus("Catálogo local ativo. Para pesquisar milhares de títulos online, configure a chave TMDB em js/config.js.");
-}
-console.info("STREAMIX inicializada. Fase 5 — TMDB, trailers e filme licenciado.");
+checkTMDBBackend();
+console.info("STREAMIX inicializada. Fase 6 — TMDB via backend protegido, trailers e filme licenciado.");
