@@ -93,3 +93,17 @@ Este documento registra a evolução do STREAMIX por fases. Ele resume os recurs
 - Melhorar o tratamento de erros, carregamento e resultados vazios.
 - Evoluir o player e integrar somente conteúdos cuja reprodução seja autorizada.
 - Considerar um sistema de perfis e histórico em uma etapa futura.
+
+
+## Fase 6.1 — Identidade visual e carregamento cinematográfico
+
+### Adicionado
+- Favicon neon exclusivo em `assets/favicon.png`, integrado ao HTML.
+- Tela inicial animada com o logo STREAMIX, órbitas neon, partículas e transição suave.
+- Indicador animado durante buscas online no TMDB.
+- Mensagens por etapa durante a inicialização e verificação do backend.
+- Failsafe para evitar que a tela de carregamento permaneça aberta indefinidamente se uma verificação de rede demorar.
+
+### Melhorado
+- Respeito à preferência do navegador por movimento reduzido.
+- URL pública do Worker configurada em `js/config.js`; a chave TMDB permanece somente como Secret no backend.

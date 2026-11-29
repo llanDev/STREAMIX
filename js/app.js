@@ -42,7 +42,11 @@ const elements = {
   playerCaptions: document.querySelector("#playerCaptions"),
   playerFullscreen: document.querySelector("#playerFullscreen"),
   playerFooterSource: document.querySelector("#playerFooterSource"),
-  playerFooterNote: document.querySelector("#playerFooterNote")
+  playerFooterNote: document.querySelector("#playerFooterNote"),
+  appLoader: document.querySelector("#appLoader"),
+  loaderMessage: document.querySelector("#loaderMessage"),
+  loaderProgressFill: document.querySelector("#loaderProgressFill"),
+  loaderProgress: document.querySelector(".loader-progress")
 };
 
 const state = {
@@ -99,6 +103,37 @@ function showToast(message) {
   elements.toast.classList.add("show");
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => elements.toast.classList.remove("show"), 2600);
+}
+
+function updateAppLoader(message, progress) {
+  if (elements.loaderMessage) elements.loaderMessage.textContent = message;
+  if (Number.isFinite(progress) && elements.loaderProgressFill) {
+    const safeProgress = Math.max(0, Math.min(100, progress));
+    elements.loaderProgressFill.style.width = `${safeProgress}%`;
+    elements.loaderProgress?.setAttribute("aria-valuenow", String(safeProgress));
+  }
+}
+
+function hideAppLoader() {
+  if (!elements.appLoader || elements.appLoader.classList.contains("is-hidden")) return;
+  elements.appLoader.classList.add("is-hidden");
+  elements.appLoader.setAttribute("aria-hidden", "true");
+  document.body.classList.remove("app-loading");
+  window.setTimeout(() => { elements.appLoader.hidden = true; }, 750);
+}
+
+function showCatalogLoading(message) {
+  elements.grid.replaceChildren();
+  const wrapper = document.createElement("div");
+  wrapper.className = "catalog-loading";
+  wrapper.setAttribute("role", "status");
+  const spinner = document.createElement("span");
+  spinner.className = "catalog-spinner";
+  spinner.setAttribute("aria-hidden", "true");
+  const label = document.createElement("span");
+  label.textContent = message;
+  wrapper.append(spinner, label);
+  elements.grid.appendChild(wrapper);
 }
 
 function setTMDBStatus(message, kind = "normal") {
@@ -636,7 +671,7 @@ async function showTrendingTMDB() {
   }
   setTMDBStatus("Buscando filmes e séries em alta no TMDB...");
   elements.gridTitle.textContent = "Em alta no TMDB";
-  elements.grid.innerHTML = '<p class="loading-state">Carregando títulos do TMDB...</p>';
+  showCatalogLoading("Carregando filmes e séries em alta no TMDB...");
   try {
     await loadTMDBGenres();
     const data = await tmdbRequest("trending/all/week");
@@ -663,7 +698,7 @@ async function searchTMDB(query) {
   const controller = new AbortController();
   state.requestController = controller;
   setTMDBStatus(`Pesquisando “${query}” no TMDB...`);
-  elements.grid.innerHTML = '<p class="loading-state">Pesquisando no catálogo online...</p>';
+  showCatalogLoading("Pesquisando no catálogo online...");
   try {
     const data = await tmdbRequest("search/multi", { query, page: "1" }, controller.signal);
     if (controller.signal.aborted) return;
@@ -782,6 +817,31 @@ elements.grid.addEventListener("keydown", (event) => {
   if (next) { event.preventDefault(); next.focus(); }
 });
 
-loadCatalog();
-checkTMDBBackend();
-console.info("STREAMIX inicializada. Fase 6 — TMDB via backend protegido, trailers e filme licenciado.");
+async function bootSTREAMIX() {
+  // Failsafe: se uma rede externa demorar, a interface não fica presa no loading.
+  const failsafe = window.setTimeout(hideAppLoader, 10000);
+  try {
+    updateAppLoader("Preparando sua biblioteca...", 22);
+    await loadCatalog();
+
+    updateAppLoader("Verificando a conexão segura...", 62);
+    const backendCheck = checkTMDBBackend();
+    await Promise.race([
+      backendCheck,
+      new Promise((resolve) => window.setTimeout(resolve, 1800))
+    ]);
+
+    updateAppLoader("Organizando filmes, séries e novidades...", 91);
+    await new Promise((resolve) => window.setTimeout(resolve, 420));
+    updateAppLoader("Tudo pronto. Bem-vindo ao STREAMIX!", 100);
+    await new Promise((resolve) => window.setTimeout(resolve, 380));
+  } catch (error) {
+    console.error("Falha durante a inicialização do STREAMIX:", error);
+  } finally {
+    window.clearTimeout(failsafe);
+    hideAppLoader();
+  }
+}
+
+bootSTREAMIX();
+console.info("STREAMIX inicializada. Fase 6 — TMDB via backend protegido, trailers, player e loading neon.");
