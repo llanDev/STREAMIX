@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b0b12">
+  <meta name="description" content="STREAMIX — entretenimento em uma experiência unificada.">
+  <title>STREAMIX — Entertainment</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/global.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Navegação principal">
+      <a class="brand" href="#inicio" aria-label="STREAMIX início">
+        <span class="brand-mark">S</span><span class="brand-name">STREAMIX</span>
+      </a>
+
+      <nav class="nav-group">
+        <span class="nav-label">MENU</span>
+        <a class="nav-link active" href="#inicio" data-page="inicio"><span class="nav-icon">⌂</span><span class="nav-text">Início</span></a>
+        <a class="nav-link" href="#tv" data-page="tv"><span class="nav-icon">▣</span><span class="nav-text">TV ao vivo</span></a>
+        <a class="nav-link" href="#filmes" data-page="filmes"><span class="nav-icon">▹</span><span class="nav-text">Filmes</span></a>
+        <a class="nav-link" href="#series" data-page="series"><span class="nav-icon">▤</span><span class="nav-text">Séries</span></a>
+        <a class="nav-link" href="#favoritos" data-page="favoritos"><span class="nav-icon">♡</span><span class="nav-text">Minha lista</span></a>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="profile-avatar">A</div>
+        <div class="profile-copy"><strong>Visitante</strong><span>Perfil de demonstração</span></div>
+      </div>
+    </aside>
+
+    <main class="main-content" id="inicio">
+      <header class="topbar">
+        <button class="icon-button mobile-menu" id="menuToggle" aria-label="Abrir menu" aria-expanded="false">☰</button>
+        <div class="breadcrumb"><span>Explore</span><span class="breadcrumb-dot">/</span><strong id="currentSection">Início</strong></div>
+        <div class="topbar-actions">
+          <label class="search-box">
+            <span aria-hidden="true">⌕</span>
+            <input id="searchInput" type="search" placeholder="Buscar títulos..." autocomplete="off" aria-label="Buscar no catálogo">
+          </label>
+          <button class="icon-button" id="noticeButton" aria-label="Sobre as notificações">♧</button>
+        </div>
+      </header>
+
+      <section class="hero" aria-label="Conteúdo em destaque">
+        <div class="hero-image"></div>
+        <div class="hero-shade"></div>
+        <div class="hero-content">
+          <span class="eyebrow"><span class="live-dot"></span> DESTAQUE DA SEMANA</span>
+          <p class="hero-kicker">UMA NOVA EXPERIÊNCIA COMEÇA AQUI</p>
+          <h1>Descubra seu<br><span>próximo universo.</span></h1>
+          <p class="hero-description">Histórias, descobertas e entretenimento reunidos em um só lugar.</p>
+          <div class="hero-actions">
+            <button class="button button-primary" id="exploreButton">▶ Explorar catálogo</button>
+            <button class="button button-ghost" id="aboutButton">ⓘ Saiba mais</button>
+          </div>
+        </div>
+        <div class="hero-pagination" aria-hidden="true"><span class="pagination-active"></span><span></span><span></span></div>
+      </section>
+
+      <section class="content-section" id="continue">
+        <div class="section-heading">
+          <div><span class="section-overline">RETOME DE ONDE PAROU</span><h2>Continue explorando</h2></div>
+          <a href="#catalogo" class="text-link">Ver catálogo <span>→</span></a>
+        </div>
+        <div class="feature-strip">
+          <div class="feature-icon">▶</div>
+          <div><strong>Sua próxima sessão começa aqui</strong><p>O player de demonstração já está disponível na ficha de cada título.</p></div>
+          <span class="feature-tag">PLAYER DISPONÍVEL</span>
+        </div>
+      </section>
+
+      <section class="content-section" id="catalogo">
+        <div class="section-heading">
+          <div><span class="section-overline">BIBLIOTECA STREAMIX</span><h2 id="gridTitle">Em destaque</h2></div>
+          <span class="section-note" id="catalogCount">Carregando catálogo...</span>
+        </div>
+
+        <div class="filter-bar" id="filterBar" role="group" aria-label="Filtrar catálogo">
+          <button class="filter-button active" data-filter="all" aria-pressed="true">Todos</button>
+          <button class="filter-button" data-filter="movie" aria-pressed="false">Filmes</button>
+          <button class="filter-button" data-filter="series" aria-pressed="false">Séries</button>
+          <button class="filter-button" data-filter="favorites" aria-pressed="false">Minha lista</button>
+          <button class="filter-button filter-button-online" id="tmdbModeButton" type="button">Explorar TMDB ↗</button>
+        </div>
+        <p class="tmdb-status" id="tmdbStatus" role="status" aria-live="polite">Catálogo local de demonstração. Use “Explorar TMDB” para buscar mais obras online.</p>
+
+        <div class="media-grid" id="mediaGrid" aria-live="polite">
+          <p class="loading-state">Carregando títulos...</p>
+        </div>
+        <p class="empty-state" id="emptyState" hidden>Nenhum título encontrado. Tente outra busca ou filtro.</p>
+        <p class="error-state" id="errorState" hidden>Não foi possível carregar o catálogo. Abra o projeto usando o Live Server e tente novamente.</p>
+      </section>
+
+      <footer class="footer"><span>© 2026 STREAMIX</span><span>Projeto experimental · Catálogo informativo e reprodução de obras autorizadas</span></footer>
+      <section class="credits-panel" id="creditos" aria-label="Créditos e fontes">
+        <div class="credits-tmdb">
+          <a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer" aria-label="The Movie Database">
+            <img src="https://www.themoviedb.org/assets/2/v4/logos/primary-green.svg" alt="The Movie Database (TMDB)">
+          </a>
+          <p>This product uses the TMDB API but is not endorsed or certified by TMDB. (Este produto usa a API do TMDB, mas não é endossado nem certificado pelo TMDB.)</p>
+        </div>
+        <p class="credits-bunny">Big Buck Bunny © 2008 Blender Foundation / <a href="https://www.bigbuckbunny.org/" target="_blank" rel="noopener noreferrer">bigbuckbunny.org</a> · Licença <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a>. O filme é transmitido a partir do Wikimedia Commons; seus créditos finais devem ser mantidos.</p>
+      </section>
+    </main>
+  </div>
+
+  <dialog class="details-dialog" id="detailsDialog" aria-labelledby="detailTitle">
+    <button class="dialog-close" id="closeDetails" aria-label="Fechar detalhes">×</button>
+    <div class="details-art" id="detailArt"><span id="detailArtTitle"></span></div>
+    <div class="details-body">
+      <span class="details-eyebrow" id="detailType">CONTEÚDO DE DEMONSTRAÇÃO</span>
+      <h2 id="detailTitle">Título</h2>
+      <p class="details-meta" id="detailMeta"></p>
+      <p class="details-synopsis" id="detailSynopsis"></p>
+      <div class="detail-actions">
+        <button class="button button-primary" id="detailWatchButton">▶ Testar player</button>
+        <button class="button button-ghost" id="detailTrailerButton" type="button" hidden>▷ Assistir trailer</button>
+        <button class="button button-ghost" id="detailFavoriteButton">♡ Adicionar à minha lista</button>
+      </div>
+      <p class="demo-disclaimer" id="detailDisclaimer">Os títulos comerciais são exibidos apenas para consulta. A prévia técnica do STREAMIX não é o filme ou episódio selecionado. A reprodução integral depende de autorização de distribuição.</p>
+    </div>
+  </dialog>
+
+  <dialog class="player-dialog" id="playerDialog" aria-labelledby="playerTitle">
+    <div class="player-shell">
+      <header class="player-header">
+        <div class="player-heading">
+          <span class="player-brand-mark">S</span>
+          <div>
+            <span class="player-kicker" id="playerKicker">STREAMIX PLAYER · DEMONSTRAÇÃO</span>
+            <h2 id="playerTitle">Prévia do player</h2>
+          </div>
+        </div>
+        <button class="player-close" id="closePlayer" type="button" aria-label="Fechar player">×</button>
+      </header>
+
+      <div class="player-stage" id="playerStage">
+        <iframe id="youtubeTrailer" title="Trailer do YouTube" hidden
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+        <video id="streamVideo" preload="none" playsinline poster="assets/videos/streamix-preview-poster.jpg" aria-label="Vídeo do player STREAMIX">
+          <track id="demoCaptions" kind="captions" src="assets/captions/demo-pt.vtt" srclang="pt-BR" label="Português">
+        </video>
+        <div class="player-status" id="playerStatus" role="status">Preparando prévia...</div>
+        <div class="player-controls" aria-label="Controles do vídeo">
+          <div class="player-seek-row">
+            <span id="playerCurrentTime">00:00</span>
+            <input id="playerSeek" class="player-range player-seek" type="range" min="0" max="100" value="0" step="0.1" aria-label="Progresso do vídeo">
+            <span id="playerDuration">00:10</span>
+          </div>
+          <div class="player-control-row">
+            <div class="player-control-group">
+              <button class="player-control-button" id="playerPlay" type="button" aria-label="Reproduzir">▶</button>
+              <button class="player-control-button" id="playerMute" type="button" aria-label="Ativar som" title="Ativar ou desativar som">◖</button>
+              <input id="playerVolume" class="player-range player-volume" type="range" min="0" max="1" value="0.8" step="0.05" aria-label="Volume">
+            </div>
+            <div class="player-control-group">
+              <button class="player-control-button player-cc" id="playerCaptions" type="button" aria-label="Ativar legendas" aria-pressed="false">CC</button>
+              <button class="player-control-button" id="playerFullscreen" type="button" aria-label="Tela cheia" title="Tela cheia">⛶</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="player-footer">
+        <span><span class="player-live-dot"></span> <span id="playerFooterSource">Prévia local de demonstração</span></span>
+        <span id="playerFooterNote">Áudio ambiente original · Prévia técnica sem filme comercial</span>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
