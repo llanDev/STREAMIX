@@ -50,12 +50,14 @@
         <a class="nav-link" href="#filmes" data-page="filmes"><span class="nav-icon">▹</span><span class="nav-text">Filmes</span></a>
         <a class="nav-link" href="#series" data-page="series"><span class="nav-icon">▤</span><span class="nav-text">Séries</span></a>
         <a class="nav-link" href="#favoritos" data-page="favoritos"><span class="nav-icon">♡</span><span class="nav-text">Minha lista</span></a>
+        <button class="nav-link nav-tmdb-button" id="tmdbModeButton" type="button" aria-label="Trailers TMDB" aria-pressed="false" title="Trailers TMDB"><span class="nav-icon" aria-hidden="true">▷</span><span class="nav-text" id="tmdbModeLabel">Trailers TMDB</span></button>
       </nav>
 
-      <div class="sidebar-bottom">
-        <div class="profile-avatar">A</div>
-        <div class="profile-copy"><strong>Visitante</strong><span>Perfil de demonstração</span></div>
-      </div>
+      <button class="sidebar-bottom profile-switcher" id="profileSwitcher" type="button" aria-haspopup="dialog" aria-controls="profilesDialog">
+        <span class="profile-avatar" id="activeProfileAvatar" aria-hidden="true">A</span>
+        <span class="profile-copy"><strong id="activeProfileName">Visitante</strong><span>Perfil local</span></span>
+        <span class="profile-switch-icon" aria-hidden="true">⌃</span>
+      </button>
     </aside>
 
     <main class="main-content" id="inicio">
@@ -67,24 +69,30 @@
             <span aria-hidden="true">⌕</span>
             <input id="searchInput" type="search" placeholder="Buscar títulos..." autocomplete="off" aria-label="Buscar no catálogo">
           </label>
+          <button class="compact-profile-switcher" id="compactProfileSwitcher" type="button" aria-haspopup="dialog" aria-controls="profilesDialog">
+            <span class="profile-avatar" id="compactProfileAvatar" aria-hidden="true">✦</span>
+            <span id="compactProfileName">Visitante</span>
+          </button>
           <button class="icon-button" id="noticeButton" aria-label="Sobre as notificações">♧</button>
         </div>
       </header>
 
-      <section class="hero" aria-label="Conteúdo em destaque">
-        <div class="hero-image"></div>
+      <section class="hero" id="homeHero" role="region" aria-label="Destaques do catálogo" aria-roledescription="carrossel">
+        <img class="hero-image" id="heroImage" alt="" aria-hidden="true" hidden>
         <div class="hero-shade"></div>
         <div class="hero-content">
           <span class="eyebrow"><span class="live-dot"></span> DESTAQUE DA SEMANA</span>
-          <p class="hero-kicker">UMA NOVA EXPERIÊNCIA COMEÇA AQUI</p>
-          <h1>Descubra seu<br><span>próximo universo.</span></h1>
-          <p class="hero-description">Histórias, descobertas e entretenimento reunidos em um só lugar.</p>
+          <p class="hero-kicker" id="heroKicker">Carregando catálogo local...</p>
+          <h1 id="heroTitle">Descubra seu próximo universo.</h1>
+          <p class="hero-description" id="heroDescription">Destaques do catálogo STREAMIX.</p>
           <div class="hero-actions">
             <button class="button button-primary" id="exploreButton">▶ Explorar catálogo</button>
             <button class="button button-ghost" id="aboutButton">ⓘ Saiba mais</button>
+            <button class="button button-ghost" id="heroTrailerButton" hidden>▷ Assistir trailer</button>
           </div>
         </div>
-        <div class="hero-pagination" aria-hidden="true"><span class="pagination-active"></span><span></span><span></span></div>
+        <div class="hero-pagination" id="heroPagination" role="group" aria-label="Selecionar destaque do catálogo"></div>
+        <span class="visually-hidden" id="heroAnnouncement" aria-live="polite" aria-atomic="true"></span>
       </section>
 
       <section class="content-section" id="continue">
@@ -92,10 +100,71 @@
           <div><span class="section-overline">RETOME DE ONDE PAROU</span><h2>Continue explorando</h2></div>
           <a href="#catalogo" class="text-link">Ver catálogo <span>→</span></a>
         </div>
-        <div class="feature-strip">
+        <div class="watch-history-grid" id="watchHistoryList" aria-live="polite"></div>
+        <div class="feature-strip" id="watchHistoryEmpty" aria-live="polite">
           <div class="feature-icon">▶</div>
-          <div><strong>Sua próxima sessão começa aqui</strong><p>O player de demonstração já está disponível na ficha de cada título.</p></div>
-          <span class="feature-tag">PLAYER DISPONÍVEL</span>
+          <div><strong>Sua próxima sessão começa aqui</strong><p>Os conteúdos autorizados que você assistir aparecerão aqui para continuar depois.</p></div>
+          <button class="button button-ghost" id="historyExploreButton" type="button">Explorar catálogo</button>
+          <span class="feature-tag">HISTÓRICO LOCAL</span>
+        </div>
+      </section>
+
+      <section class="content-section live-tv-section" id="tv" aria-labelledby="liveTvTitle" tabindex="-1">
+        <div class="section-heading live-tv-heading">
+          <div><span class="section-overline">STREAMIX LIVE</span><h2 id="liveTvTitle">TV ao vivo</h2></div>
+          <span class="section-note">Canais próprios e acesso a plataformas parceiras</span>
+        </div>
+        <div class="live-tv-areas">
+          <section class="live-tv-area live-channels-area" aria-labelledby="liveChannelsTitle">
+            <div class="live-area-heading">
+              <div><span class="section-overline">TRANSMISSÕES STREAMIX</span><h3 id="liveChannelsTitle">Canais STREAMIX</h3></div>
+              <span class="live-area-badge">TV própria</span>
+            </div>
+            <p class="live-area-description">Somente canais oficiais com reprodução manualmente confirmada de áudio e vídeo aparecem como disponíveis.</p>
+            <div id="liveChannelControls" hidden>
+              <div class="live-channel-toolbar">
+                <label class="live-search-box">
+                  <span aria-hidden="true">⌕</span>
+                  <input id="liveChannelSearch" type="search" autocomplete="off" placeholder="Buscar canais..." aria-label="Buscar canais STREAMIX">
+                </label>
+                <button class="live-filter-button" id="liveFavoritesFilter" type="button" aria-pressed="false">♡ Favoritos</button>
+              </div>
+              <div class="live-category-filters" id="liveCategoryFilters" role="group" aria-label="Filtrar canais STREAMIX"></div>
+            </div>
+            <div class="live-channel-grid" id="liveChannelGrid" aria-live="polite" aria-busy="true">
+              <p class="live-state" role="status">Carregando canais STREAMIX...</p>
+            </div>
+            <div class="live-empty-state" id="liveChannelEmpty" role="status" hidden>
+              <strong id="liveEmptyTitle">Nenhum canal encontrado</strong>
+              <p id="liveEmptyMessage">Tente outro termo ou filtro.</p>
+              <div class="live-candidate-links" id="liveCandidateLinks" hidden>
+                <span>Fontes oficiais candidatas, ainda sem reprodução confirmada na STREAMIX:</span>
+                <div id="liveCandidateLinkList"></div>
+              </div>
+            </div>
+            <section class="live-epg-panel" aria-labelledby="liveEpgTitle">
+              <div class="live-area-heading">
+                <div><span class="section-overline">GUIA DE PROGRAMAÇÃO</span><h4 id="liveEpgTitle">EPG</h4></div>
+                <span class="live-area-badge">Dados autorizados</span>
+              </div>
+              <p class="live-epg-channel" id="liveEpgChannelName" aria-live="polite"></p>
+              <p class="live-epg-empty" id="liveEpgEmpty" role="status">Selecione um canal para consultar dados de programação disponíveis.</p>
+              <ol class="live-epg-list" id="liveEpgList" aria-live="polite"></ol>
+            </section>
+          </section>
+
+          <section class="live-tv-area live-partners-area" aria-labelledby="livePartnersTitle">
+            <div class="live-area-heading">
+              <div><span class="section-overline">ACESSO EXTERNO</span><h3 id="livePartnersTitle">Plataformas parceiras</h3></div>
+            </div>
+            <article class="partner-card partner-card-pluto">
+              <span class="partner-wordmark" aria-label="Pluto TV">PLUTO TV</span>
+              <h4>TV ao vivo na Pluto TV</h4>
+              <p>A Pluto TV é um serviço independente. Ao continuar, você sairá da STREAMIX e abrirá o site oficial em uma nova aba.</p>
+              <a class="button button-primary partner-link" href="https://pluto.tv/br/watch/live/" target="_blank" rel="noopener noreferrer" aria-label="Assistir na Pluto TV; abre o site oficial em uma nova aba">Assistir na Pluto TV ↗</a>
+              <span class="partner-disclaimer">A Pluto TV não é incorporada à STREAMIX. Canais e favoritos externos não fazem parte da TV própria.</span>
+            </article>
+          </section>
         </div>
       </section>
 
@@ -110,15 +179,21 @@
           <button class="filter-button" data-filter="movie" aria-pressed="false">Filmes</button>
           <button class="filter-button" data-filter="series" aria-pressed="false">Séries</button>
           <button class="filter-button" data-filter="favorites" aria-pressed="false">Minha lista</button>
-          <button class="filter-button filter-button-online" id="tmdbModeButton" type="button">Explorar TMDB ↗</button>
         </div>
         <p class="tmdb-status" id="tmdbStatus" role="status" aria-live="polite">Catálogo local ativo. O backend seguro é necessário para explorar o TMDB.</p>
 
-        <div class="media-grid" id="mediaGrid" aria-live="polite">
+        <div class="media-grid" id="mediaGrid" aria-live="polite" aria-busy="true">
           <p class="loading-state">Carregando títulos...</p>
         </div>
-        <p class="empty-state" id="emptyState" hidden>Nenhum título encontrado. Tente outra busca ou filtro.</p>
-        <p class="error-state" id="errorState" hidden>Não foi possível carregar o catálogo. Abra o projeto usando o Live Server e tente novamente.</p>
+        <div class="empty-state" id="emptyState" aria-live="polite" aria-atomic="true" hidden>
+          <span class="empty-state-icon" aria-hidden="true">⌕</span>
+          <div class="empty-state-copy">
+            <h3 id="emptyTitle">Nenhum título encontrado</h3>
+            <p id="emptyMessage">Tente outra busca ou filtro.</p>
+          </div>
+          <button class="button button-ghost" id="emptyActionButton" type="button" hidden>Limpar busca</button>
+        </div>
+        <p class="error-state" id="errorState" role="alert" hidden>Não foi possível carregar o catálogo. Abra o projeto usando o Live Server e tente novamente.</p>
       </section>
 
       <footer class="footer"><span>© 2026 STREAMIX</span><span>Projeto experimental · Catálogo informativo e reprodução de obras autorizadas</span></footer>
@@ -134,20 +209,79 @@
     </main>
   </div>
 
+  <dialog class="profiles-dialog" id="profilesDialog" aria-labelledby="profilesDialogTitle">
+    <div class="profiles-dialog-shell">
+      <section class="entry-welcome-panel" id="entryWelcomePanel" aria-labelledby="entryWelcomeTitle" hidden>
+        <img class="entry-welcome-logo" src="assets/favicon.png" alt="Logo oficial STREAMIX">
+        <span class="section-overline">UMA NOVA EXPERIÊNCIA COMEÇA AQUI</span>
+        <h1 id="entryWelcomeTitle">STREAMIX</h1>
+        <p>Histórias para descobrir. Sua experiência, do seu jeito.</p>
+        <button class="button button-primary entry-welcome-button" id="enterStreamixButton" type="button">Entrar na STREAMIX</button>
+      </section>
+      <header class="profiles-dialog-header">
+        <div class="profiles-header-brand">
+          <img class="profiles-header-logo" src="assets/favicon.png" alt="" aria-hidden="true">
+          <div>
+            <span class="details-eyebrow">PERSONALIZE SUA EXPERIÊNCIA</span>
+            <h2 id="profilesDialogTitle">Who's watching?</h2>
+          </div>
+        </div>
+        <button class="dialog-close" id="closeProfiles" type="button" aria-label="Fechar perfis">×</button>
+      </header>
+      <section id="profilesOverview" aria-label="Selecionar ou gerenciar perfis">
+        <p class="profiles-description" id="profilesDescription">Cada perfil mantém sua própria lista e seu histórico neste navegador.</p>
+        <div class="profile-list" id="profileList" role="group" aria-label="Perfis disponíveis">
+          <button class="profile-add-button" id="addProfileButton" type="button">
+            <span class="profile-add-icon" aria-hidden="true">+</span>
+            <span>Adicionar perfil</span>
+          </button>
+        </div>
+      </section>
+      <form class="profile-form" id="profileForm" hidden>
+        <h3 id="profileFormTitle">Novo perfil</h3>
+        <label class="profile-field-label" for="profileName">Nome do perfil</label>
+        <input class="profile-name-input" id="profileName" name="name" type="text" maxlength="24" autocomplete="off" required>
+        <span class="profile-field-label">Escolha um avatar</span>
+        <div class="profile-avatar-options" id="profileAvatarOptions" role="group" aria-label="Avatares disponíveis"></div>
+        <span class="profile-field-label">Formato do avatar</span>
+        <div class="profile-shape-options" id="profileAvatarShapeOptions" role="group" aria-label="Formato do avatar"></div>
+        <p class="profile-form-error" id="profileFormError" role="status" aria-live="polite"></p>
+        <div class="profile-form-actions">
+          <button class="button button-ghost" id="cancelProfileForm" type="button">Cancelar</button>
+          <button class="button button-primary" type="submit">Salvar perfil</button>
+        </div>
+      </form>
+      <section class="profile-delete-confirm" id="profileDeleteConfirm" aria-labelledby="profileDeleteTitle" hidden>
+        <h3 id="profileDeleteTitle">Excluir perfil?</h3>
+        <p id="profileDeleteMessage"></p>
+        <div class="profile-form-actions">
+          <button class="button button-ghost" id="cancelProfileDelete" type="button">Cancelar</button>
+          <button class="button button-danger" id="confirmProfileDelete" type="button">Excluir perfil</button>
+        </div>
+      </section>
+    </div>
+  </dialog>
+
   <dialog class="details-dialog" id="detailsDialog" aria-labelledby="detailTitle">
     <button class="dialog-close" id="closeDetails" aria-label="Fechar detalhes">×</button>
     <div class="details-art" id="detailArt"><span id="detailArtTitle"></span></div>
     <div class="details-body">
-      <span class="details-eyebrow" id="detailType">CONTEÚDO DE DEMONSTRAÇÃO</span>
+      <span class="details-eyebrow" id="detailType">CATÁLOGO STREAMIX</span>
       <h2 id="detailTitle">Título</h2>
       <p class="details-meta" id="detailMeta"></p>
       <p class="details-synopsis" id="detailSynopsis"></p>
       <div class="detail-actions">
-        <button class="button button-primary" id="detailWatchButton">▶ Testar player</button>
+        <button class="button button-primary" id="detailWatchButton" type="button" hidden>▶ Assistir</button>
         <button class="button button-ghost" id="detailTrailerButton" type="button" hidden>▷ Assistir trailer</button>
         <button class="button button-ghost" id="detailFavoriteButton">♡ Adicionar à minha lista</button>
       </div>
-      <p class="demo-disclaimer" id="detailDisclaimer">Os títulos comerciais são exibidos apenas para consulta. A prévia técnica do STREAMIX não é o filme ou episódio selecionado. A reprodução integral depende de autorização de distribuição.</p>
+      <p class="availability-message" id="detailAvailability" role="status" aria-live="polite" hidden>Este título ainda não está disponível para reprodução completa na STREAMIX.</p>
+      <section class="series-episodes" id="detailSeriesSection" aria-label="Temporadas e episódios" hidden>
+        <h3>Temporadas e episódios</h3>
+        <div id="detailSeasonList"></div>
+        <p class="availability-message" id="detailEpisodesEmpty" role="status" aria-live="polite">Ainda não há episódios autorizados disponíveis na STREAMIX.</p>
+      </section>
+      <p class="demo-disclaimer" id="detailDisclaimer">A disponibilidade de reprodução depende de uma fonte completa e autorização verificadas para cada título.</p>
     </div>
   </dialog>
 
@@ -157,21 +291,26 @@
         <div class="player-heading">
           <span class="player-brand-mark">S</span>
           <div>
-            <span class="player-kicker" id="playerKicker">STREAMIX PLAYER · DEMONSTRAÇÃO</span>
+            <span class="player-kicker" id="playerKicker">STREAMIX PLAYER</span>
             <h2 id="playerTitle">Prévia do player</h2>
           </div>
         </div>
-        <button class="player-close" id="closePlayer" type="button" aria-label="Fechar player">×</button>
+        <div class="player-header-actions">
+          <button class="player-profile-switcher" id="playerProfileSwitcher" type="button" aria-haspopup="dialog" aria-controls="profilesDialog">
+            <span class="profile-avatar" id="playerProfileAvatar" aria-hidden="true">✦</span>
+            <span id="playerProfileName">Visitante</span>
+          </button>
+          <button class="player-close" id="closePlayer" type="button" aria-label="Fechar player">×</button>
+        </div>
       </header>
 
       <div class="player-stage" id="playerStage">
         <iframe id="youtubeTrailer" title="Trailer do YouTube" hidden
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
           referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-        <video id="streamVideo" preload="none" playsinline poster="assets/videos/streamix-preview-poster.jpg" aria-label="Vídeo do player STREAMIX">
-          <track id="demoCaptions" kind="captions" src="assets/captions/demo-pt.vtt" srclang="pt-BR" label="Português">
+        <video id="streamVideo" preload="none" playsinline aria-label="Vídeo do player STREAMIX">
         </video>
-        <div class="player-status" id="playerStatus" role="status">Preparando prévia...</div>
+        <div class="player-status" id="playerStatus" role="status">Preparando player...</div>
         <div class="player-controls" aria-label="Controles do vídeo">
           <div class="player-seek-row">
             <span id="playerCurrentTime">00:00</span>
@@ -181,21 +320,41 @@
           <div class="player-control-row">
             <div class="player-control-group">
               <button class="player-control-button" id="playerPlay" type="button" aria-label="Reproduzir">▶</button>
-              <button class="player-control-button" id="playerMute" type="button" aria-label="Ativar som" title="Ativar ou desativar som">◖</button>
-              <input id="playerVolume" class="player-range player-volume" type="range" min="0" max="1" value="0.8" step="0.05" aria-label="Volume">
+              <button class="player-control-button" id="playerMute" type="button" aria-label="Silenciar" aria-pressed="false" title="Silenciar">◖</button>
+              <input id="playerVolume" class="player-range player-volume" type="range" min="0" max="1" value="1" step="0.01" aria-label="Volume" aria-valuetext="100%">
+              <select class="player-option-select" id="playerAudioTrack" aria-label="Faixa de áudio" hidden></select>
             </div>
             <div class="player-control-group">
               <button class="player-control-button player-cc" id="playerCaptions" type="button" aria-label="Ativar legendas" aria-pressed="false">CC</button>
+              <select class="player-option-select" id="playerQuality" aria-label="Qualidade do vídeo" hidden></select>
               <button class="player-control-button" id="playerFullscreen" type="button" aria-label="Tela cheia" title="Tela cheia">⛶</button>
             </div>
           </div>
         </div>
       </div>
 
-      <div class="player-footer">
-        <span><span class="player-live-dot"></span> <span id="playerFooterSource">Prévia local de demonstração</span></span>
-        <span id="playerFooterNote">Áudio ambiente original · Prévia técnica sem filme comercial</span>
+      <div class="player-next-row">
+        <button class="button button-ghost" id="playerNextEpisode" type="button" hidden>Próximo episódio →</button>
       </div>
+      <div class="player-footer">
+        <span><span class="player-live-dot"></span> <span id="playerFooterSource">STREAMIX VOD</span></span>
+        <span id="playerFooterNote">A reprodução depende de uma fonte completa e autorizada.</span>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="live-player-dialog" id="livePlayerDialog" aria-labelledby="livePlayerTitle">
+    <div class="live-player-shell">
+      <header class="live-player-header">
+        <div>
+          <span class="player-kicker">STREAMIX LIVE · CANAIS PRÓPRIOS</span>
+          <h2 id="livePlayerTitle">Canal STREAMIX</h2>
+        </div>
+        <button class="player-close" id="closeLivePlayer" type="button" aria-label="Fechar player ao vivo">×</button>
+      </header>
+      <iframe id="liveFrame" title="Player oficial do canal STREAMIX" allow="autoplay; fullscreen; picture-in-picture" hidden></iframe>
+      <p class="live-player-status" id="livePlayerStatus" role="status" aria-live="polite">Aguardando seleção de canal.</p>
+      <a class="live-player-source-link" id="livePlayerSourceLink" href="" target="_blank" rel="noopener noreferrer" hidden>Abrir a página oficial da emissora ↗</a>
     </div>
   </dialog>
 

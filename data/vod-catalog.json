@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "movies": [
+    {
+      "id": "movie-big-buck-bunny",
+      "catalogId": "movie-big-buck-bunny",
+      "availability": "unavailable",
+      "source": {
+        "url": "assets/vod/big-buck-bunny-1080p-normalized.mp4",
+        "format": "mp4",
+        "mimeType": "video/mp4"
+      },
+      "rights": {
+        "license": "Creative Commons Attribution 3.0 (CC BY 3.0)",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Big_Buck_Bunny_alt.webm",
+        "attribution": "© copyright 2008, Blender Foundation / www.bigbuckbunny.org",
+        "requiresFullCredits": true
+      },
+      "validation": {
+        "status": "verified",
+        "note": "Arquivo MP4 integral validado no player da STREAMIX: vídeo H.264 1920x1080, pausa, seek, tela cheia, histórico/retomada e créditos finais verificados. Áudio AAC-LC audível confirmado manualmente pelo usuário no Google Chrome, abrindo o arquivo completo. O diagnóstico automatizado do navegador de teste permaneceu canPlayType vazio e 0 bytes de áudio decodificado; esses resultados não foram alterados. Licença CC BY 3.0 e atribuição da Blender Foundation preservadas."
+      }
+    }
+  ],
+  "series": []
+}

@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>STREAMIX — Laboratório de compatibilidade de codecs</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font: 16px/1.5 "Segoe UI", Arial, sans-serif;
+      background: #101018;
+      color: #f4f1ff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 28px 18px 56px;
+    }
+
+    h1, h2 { line-height: 1.2; }
+    h1 { margin-bottom: 8px; color: #d7c5ff; }
+    h2 { margin-top: 0; }
+    p { color: #c8c3d6; }
+
+    .notice, .panel {
+      border: 1px solid #49425f;
+      border-radius: 12px;
+      background: #191824;
+      padding: 18px;
+      margin: 18px 0;
+    }
+
+    .notice { border-left: 4px solid #a87bff; }
+
+    .controls, .volume-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    button, select, input[type="range"] {
+      accent-color: #ac81ff;
+    }
+
+    button, select {
+      min-height: 42px;
+      border: 1px solid #675b82;
+      border-radius: 8px;
+      padding: 8px 12px;
+      background: #282438;
+      color: #fff;
+    }
+
+    button { cursor: pointer; }
+    button:disabled { cursor: not-allowed; opacity: .5; }
+    button:focus-visible, select:focus-visible, input:focus-visible {
+      outline: 2px solid #c9aaff;
+      outline-offset: 2px;
+    }
+
+    video {
+      display: block;
+      width: 100%;
+      max-height: 58vh;
+      aspect-ratio: 16 / 9;
+      background: #050508;
+      border: 1px solid #49425f;
+      border-radius: 10px;
+    }
+
+    label { display: inline-flex; align-items: center; gap: 8px; }
+    input[type="range"] { width: min(260px, 60vw); }
+
+    .state-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .state-card {
+      min-height: 64px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #242230;
+      overflow-wrap: anywhere;
+    }
+
+    .state-card strong { display: block; color: #c9aaff; }
+    .muted { color: #a9a4b7; font-size: .92rem; }
+    .pass { color: #9de5b0; }
+    .fail { color: #ff9a9a; }
+    .pending { color: #f3d48b; }
+
+    .event-log {
+      max-height: 150px;
+      overflow: auto;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: #111018;
+      color: #d6d1e2;
+      font: 13px/1.5 Consolas, monospace;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: .9rem;
+    }
+
+    th, td {
+      padding: 9px;
+      text-align: left;
+      vertical-align: top;
+      border-bottom: 1px solid #49425f;
+    }
+
+    th { color: #d7c5ff; }
+
+    @media (max-width: 600px) {
+      body { padding: 18px 12px 40px; }
+      .panel, .notice { padding: 14px; }
+      table { display: block; overflow-x: auto; white-space: nowrap; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>STREAMIX · Codec Compatibility Lab</h1>
+    <p>Teste isolado de mídia para navegadores. Esta página não usa nem altera o player principal.</p>
+  </header>
+
+  <section class="notice" aria-label="Isolamento e origem dos arquivos">
+    <strong>LABORATÓRIO LOCAL — NÃO PUBLICADO</strong>
+    <p>Não lê nem grava catálogo, perfis, favoritos, histórico ou preferências da STREAMIX. Os três clipes são padrões sintéticos de vídeo e tom de 440 Hz gerados para este teste; não contêm mídia de terceiros. Cada clipe dura 8 segundos.</p>
+    <p class="muted">A reprodução automática não é usada. Carregue um formato e pressione Reproduzir. A confirmação de áudio audível exige escuta humana; os indicadores técnicos não substituem essa confirmação.</p>
+  </section>
+
+  <main>
+    <section class="panel" aria-labelledby="test-heading">
+      <h2 id="test-heading">Teste de reprodução</h2>
+      <div class="controls">
+        <label for="format">Combinação:</label>
+        <select id="format">
+          <option value="mp4-h264-aac">MP4 · H.264 + AAC-LC</option>
+          <option value="webm-vp9-opus">WebM · VP9 + Opus</option>
+          <option value="webm-vp8-vorbis">WebM · VP8 + Vorbis</option>
+        </select>
+        <button id="load" type="button">Carregar formato</button>
+        <button id="play" type="button" disabled>Reproduzir</button>
+        <button id="seek" type="button" disabled>Testar seek (+3 s)</button>
+        <button id="volume" type="button" disabled>Definir volume em 40%</button>
+        <button id="mute" type="button" disabled>Silenciar</button>
+      </div>
+
+      <video id="testVideo" controls playsinline preload="metadata" aria-label="Vídeo de teste de codecs"></video>
+
+      <div class="volume-row">
+        <label for="volumeRange">Volume do elemento:</label>
+        <input id="volumeRange" type="range" min="0" max="100" step="1" value="100" disabled>
+        <output id="volumeValue" for="volumeRange">100%</output>
+      </div>
+
+      <div class="state-grid" aria-live="polite">
+        <div class="state-card"><strong>Ambiente</strong><span id="environment">Detectando navegador…</span></div>
+        <div class="state-card"><strong>Combinação esperada</strong><span id="expected">Nenhuma carregada</span></div>
+        <div class="state-card"><strong>Estado real da mídia</strong><span id="mediaState">Aguardando teste</span></div>
+        <div class="state-card"><strong>Vídeo / duração</strong><span id="videoState">—</span></div>
+        <div class="state-card"><strong>Áudio / volume</strong><span id="audioState">—</span></div>
+        <div class="state-card"><strong>Erro de mídia</strong><span id="errorState">Nenhum</span></div>
+      </div>
+
+      <p class="muted">canPlayType() é exibido apenas como indicação de capacidade declarada; o resultado de reprodução abaixo depende de carregamento, decodificação e avanço real do tempo.</p>
+      <div class="state-grid">
+        <div class="state-card"><strong>canPlayType() — vídeo</strong><span id="videoCapability">—</span></div>
+        <div class="state-card"><strong>canPlayType() — áudio</strong><span id="audioCapability">—</span></div>
+        <div class="state-card"><strong>Faixas/API de áudio</strong><span id="audioApi">—</span></div>
+        <div class="state-card"><strong>Bytes de áudio decodificados</strong><span id="audioBytes">—</span></div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="record-heading">
+      <h2 id="record-heading">Registro separado por ambiente</h2>
+      <p>Depois de reproduzir e testar seek/volume, marque o resultado auditivo ouvido neste computador e registre a combinação. Os dados ficam somente nesta página até o download do relatório JSON; não são gravados no localStorage.</p>
+      <div class="controls">
+        <label for="heard">Tom de 440 Hz ouvido:</label>
+        <select id="heard">
+          <option value="not-tested">Não avaliado</option>
+          <option value="yes">Sim</option>
+          <option value="no">Não</option>
+        </select>
+        <button id="record" type="button" disabled>Registrar combinação</button>
+        <button id="download" type="button" disabled>Baixar relatório JSON</button>
+      </div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead>
+            <tr>
+              <th>Ambiente</th><th>Formato</th><th>Vídeo/tempo</th><th>Seek</th><th>Volume/mute</th><th>Áudio decodificado</th><th>Escuta humana</th><th>Erro</th>
+            </tr>
+          </thead>
+          <tbody id="results"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="events-heading">
+      <h2 id="events-heading">Eventos de mídia</h2>
+      <ol class="event-log" id="events" aria-live="polite"></ol>
+    </section>
+  </main>
+
+  <script>
+    const cases = {
+      "mp4-h264-aac": {
+        label: "MP4 · H.264 + AAC-LC",
+        src: "./media/h264-aac.mp4",
+        videoType: 'video/mp4; codecs="avc1.4D401F"',
+        audioType: 'audio/mp4; codecs="mp4a.40.2"'
+      },
+      "webm-vp9-opus": {
+        label: "WebM · VP9 + Opus",
+        src: "./media/vp9-opus.webm",
+        videoType: 'video/webm; codecs="vp9"',
+        audioType: 'audio/webm; codecs="opus"'
+      },
+      "webm-vp8-vorbis": {
+        label: "WebM · VP8 + Vorbis",
+        src: "./media/vp8-vorbis.webm",
+        videoType: 'video/webm; codecs="vp8"',
+        audioType: 'audio/webm; codecs="vorbis"'
+      }
+    };
+
+    const video = document.querySelector("#testVideo");
+    const format = document.querySelector("#format");
+    const results = [];
+    let activeCase = null;
+    let loaded = false;
+    let seekPassed = null;
+    let volumePassed = null;
+    const eventNames = ["loadstart", "loadedmetadata", "loadeddata", "canplay", "playing", "pause", "seeking", "seeked", "stalled", "waiting", "ended", "error"];
+
+    const byId = (id) => document.getElementById(id);
+    const errorNames = {
+      1: "MEDIA_ERR_ABORTED",
+      2: "MEDIA_ERR_NETWORK",
+      3: "MEDIA_ERR_DECODE",
+      4: "MEDIA_ERR_SRC_NOT_SUPPORTED"
+    };
+
+    byId("environment").textContent = `${navigator.userAgent} · ${location.origin}`;
+
+    function currentCase() {
+      return cases[format.value];
+    }
+
+    function logEvent(name) {
+      const item = document.createElement("li");
+      item.textContent = `${new Date().toLocaleTimeString()} · ${name} · t=${video.currentTime.toFixed(2)}s · readyState=${video.readyState}`;
+      byId("events").prepend(item);
+      while (byId("events").children.length > 30) byId("events").lastElementChild.remove();
+    }
+
+    function updateState() {
+      const mediaError = video.error;
+      const capabilityVideo = video.canPlayType(activeCase?.videoType || currentCase().videoType) || "vazio";
+      const capabilityAudio = video.canPlayType(activeCase?.audioType || currentCase().audioType) || "vazio";
+      byId("videoCapability").textContent = capabilityVideo;
+      byId("audioCapability").textContent = capabilityAudio;
+      byId("mediaState").textContent = loaded
+        ? `${video.paused ? "pausado" : "reproduzindo"} · networkState=${video.networkState} · readyState=${video.readyState}`
+        : "Aguardando carregamento";
+      byId("videoState").textContent = `${video.videoWidth}×${video.videoHeight} · ${Number.isFinite(video.duration) ? video.duration.toFixed(2) + " s" : "duração pendente"} · t=${video.currentTime.toFixed(2)} s`;
+      byId("audioState").textContent = `muted=${video.muted} · volume=${Math.round(video.volume * 100)}%`;
+      byId("errorState").textContent = mediaError
+        ? `${errorNames[mediaError.code] || "MEDIA_ERROR"} (${mediaError.code})${mediaError.message ? ": " + mediaError.message : ""}`
+        : "Nenhum";
+      byId("audioApi").textContent = `audioTracks: ${"audioTracks" in video ? "presente" : "não exposta"} · faixas: ${video.audioTracks?.length ?? "n/d"}`;
+      byId("audioBytes").textContent = "webkitAudioDecodedByteCount" in video
+        ? String(video.webkitAudioDecodedByteCount)
+        : "API não exposta";
+      byId("volumeRange").value = String(Math.round(video.volume * 100));
+      byId("volumeValue").textContent = `${Math.round(video.volume * 100)}%`;
+      byId("mute").textContent = video.muted ? "Ativar som" : "Silenciar";
+    }
+
+    function waitForMediaEvent(successEvent, timeoutMs = 12000) {
+      return new Promise((resolve) => {
+        let settled = false;
+        const finish = (result) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          video.removeEventListener(successEvent, onSuccess);
+          video.removeEventListener("error", onError);
+          resolve(result);
+        };
+        const onSuccess = () => finish({ ok: true, event: successEvent });
+        const onError = () => finish({ ok: false, error: video.error?.code || 0 });
+        const timer = setTimeout(() => finish({ ok: false, timeout: true }), timeoutMs);
+        video.addEventListener(successEvent, onSuccess, { once: true });
+        video.addEventListener("error", onError, { once: true });
+      });
+    }
+
+    eventNames.forEach((name) => video.addEventListener(name, () => {
+      logEvent(name);
+      updateState();
+    }));
+
+    format.addEventListener("change", () => {
+      byId("expected").textContent = currentCase().label;
+    });
+
+    byId("load").addEventListener("click", async () => {
+      activeCase = currentCase();
+      loaded = false;
+      seekPassed = null;
+      volumePassed = null;
+      video.pause();
+      video.removeAttribute("src");
+      video.load();
+      byId("expected").textContent = activeCase.label;
+      byId("errorState").textContent = "Aguardando resultado…";
+      const wait = waitForMediaEvent("loadedmetadata");
+      video.src = activeCase.src;
+      video.load();
+      const result = await wait;
+      loaded = result.ok && Number.isFinite(video.duration);
+      byId("play").disabled = !loaded;
+      byId("seek").disabled = !loaded;
+      byId("volume").disabled = !loaded;
+      byId("mute").disabled = !loaded;
+      byId("volumeRange").disabled = !loaded;
+      byId("record").disabled = !activeCase;
+      if (!result.ok && !video.error) byId("errorState").textContent = result.timeout ? "Tempo limite aguardando metadados" : "Metadados indisponíveis";
+      updateState();
+    });
+
+    byId("play").addEventListener("click", async () => {
+      if (!loaded) return;
+      if (video.paused) {
+        try {
+          await video.play();
+        } catch (error) {
+          byId("mediaState").textContent = `play() recusado: ${error.name}`;
+        }
+      } else {
+        video.pause();
+      }
+      updateState();
+    });
+
+    byId("seek").addEventListener("click", async () => {
+      if (!loaded || !Number.isFinite(video.duration)) return;
+      const before = video.currentTime;
+      const target = Math.min(before + 3, Math.max(0, video.duration - 0.25));
+      const wait = waitForMediaEvent("seeked", 5000);
+      video.currentTime = target;
+      const result = await wait;
+      seekPassed = result.ok && Math.abs(video.currentTime - target) < 0.75;
+      byId("seek").textContent = `Seek ${seekPassed ? "OK" : "falhou"} (${before.toFixed(1)} → ${video.currentTime.toFixed(1)} s)`;
+      updateState();
+    });
+
+    byId("volume").addEventListener("click", () => {
+      video.volume = 0.4;
+      video.muted = false;
+      volumePassed = Math.abs(video.volume - 0.4) < 0.01 && !video.muted;
+      updateState();
+    });
+
+    byId("volumeRange").addEventListener("input", () => {
+      video.volume = Number(byId("volumeRange").value) / 100;
+      video.muted = video.volume === 0;
+      updateState();
+    });
+
+    byId("mute").addEventListener("click", () => {
+      video.muted = !video.muted;
+      updateState();
+    });
+
+    byId("record").addEventListener("click", () => {
+      if (!activeCase) return;
+      const frames = video.getVideoPlaybackQuality?.().totalVideoFrames ?? null;
+      const audioBytes = "webkitAudioDecodedByteCount" in video ? video.webkitAudioDecodedByteCount : null;
+      const row = {
+        environment: navigator.userAgent,
+        origin: location.origin,
+        format: activeCase.label,
+        expectedDurationSeconds: 8,
+        actualDurationSeconds: Number.isFinite(video.duration) ? Number(video.duration.toFixed(3)) : null,
+        videoWidth: video.videoWidth,
+        videoHeight: video.videoHeight,
+        currentTimeSeconds: Number(video.currentTime.toFixed(3)),
+        videoFrames: frames,
+        seekPassed,
+        volume40PercentPassed: volumePassed,
+        muted: video.muted,
+        volume: Number(video.volume.toFixed(2)),
+        audioTracksApi: "audioTracks" in video,
+        audioTracks: video.audioTracks?.length ?? null,
+        decodedAudioBytes: audioBytes,
+        humanHeardTone: byId("heard").value,
+        mediaError: video.error ? { code: video.error.code, name: errorNames[video.error.code] || "MEDIA_ERROR", message: video.error.message } : null,
+        recordedAt: new Date().toISOString()
+      };
+      results.push(row);
+      const tr = document.createElement("tr");
+      const audioDecoded = audioBytes === null ? "API n/d" : `${audioBytes} bytes`;
+      const values = [
+        navigator.userAgent,
+        activeCase.label,
+        `${video.videoWidth}×${video.videoHeight}; ${Number.isFinite(video.duration) ? video.duration.toFixed(2) + " s" : "n/d"}; ${video.currentTime.toFixed(2)} s`,
+        seekPassed === null ? "não testado" : seekPassed ? "OK" : "falhou",
+        volumePassed === null ? `estado ${Math.round(video.volume * 100)}%` : volumePassed ? "40% OK" : "falhou",
+        audioDecoded,
+        byId("heard").selectedOptions[0].textContent,
+        video.error ? `${errorNames[video.error.code] || "MEDIA_ERROR"} (${video.error.code})` : "nenhum"
+      ];
+      values.forEach((value) => {
+        const td = document.createElement("td");
+        td.textContent = String(value);
+        tr.appendChild(td);
+      });
+      byId("results").appendChild(tr);
+      byId("download").disabled = false;
+    });
+
+    byId("download").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(results, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "streamix-codec-lab-results.json";
+      link.click();
+      URL.revokeObjectURL(url);
+    });
+
+    byId("expected").textContent = currentCase().label;
+    updateState();
+  </script>
+</body>
+</html>

@@ -11,6 +11,12 @@
     "art": "art-aurora",
     "poster": "assets/posters/encanto.webp",
     "featured": true,
+    "trailer": {
+      "site": "YouTube",
+      "type": "Trailer",
+      "key": "zRMicKd9IH8",
+      "official": true
+    },
     "synopsis": "Nas montanhas da Colômbia, uma família vive em uma casa mágica. Mirabel, a única que não recebeu um dom especial, percebe que talvez seja justamente quem pode proteger a magia da família."
   },
   {
@@ -25,6 +31,12 @@
     "art": "art-orbit",
     "poster": "assets/posters/mitchells.webp",
     "featured": true,
+    "trailer": {
+      "site": "YouTube",
+      "type": "Trailer",
+      "key": "_8kRAlYnmvU",
+      "official": true
+    },
     "synopsis": "Durante uma viagem em família, os Mitchells acabam no meio de uma revolta tecnológica. Para atravessar o caos, eles precisam aprender a trabalhar juntos."
   },
   {
@@ -39,6 +51,12 @@
     "art": "art-noir",
     "poster": "assets/posters/super-mario.webp",
     "featured": true,
+    "trailer": {
+      "site": "YouTube",
+      "type": "Trailer",
+      "key": "Cb4WV4aXBpk",
+      "official": true
+    },
     "synopsis": "Dois irmãos encanadores são separados e acabam em um reino fantástico. Para encontrar o irmão, Mario faz novas alianças e encara desafios inesperados."
   },
   {
@@ -53,6 +71,12 @@
     "art": "art-wild",
     "poster": "assets/posters/paddington-2.webp",
     "featured": false,
+    "trailer": {
+      "site": "YouTube",
+      "type": "Trailer",
+      "key": "gxWXP_3QiIA",
+      "official": true
+    },
     "synopsis": "Morando em Londres com a família Brown, Paddington procura um presente especial para sua tia. Quando o presente desaparece, ele precisa provar que não foi responsável pelo roubo."
   },
   {
@@ -109,6 +133,12 @@
     "art": "art-ocean",
     "poster": "assets/posters/nosso-planeta.webp",
     "featured": false,
+    "trailer": {
+      "site": "YouTube",
+      "type": "Trailer",
+      "key": "IEl1u_hHKac",
+      "official": true
+    },
     "synopsis": "Uma série documental que percorre diferentes ambientes da Terra e mostra a diversidade da vida selvagem e os desafios enfrentados pelos ecossistemas."
   },
   {
@@ -123,12 +153,30 @@
     "art": "art-ocean",
     "poster": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Big_Buck_Bunny_alt.webm/960px-Big_Buck_Bunny_alt.webm.jpg",
     "featured": true,
-    "synopsis": "Um coelho gigante e tranquilo tenta aproveitar um dia ensolarado, mas pequenos animais travessos atrapalham sua paz. Curta-metragem aberto criado pela Blender Foundation.",
-    "videoUrl": "https://upload.wikimedia.org/wikipedia/commons/8/88/Big_Buck_Bunny_alt.webm",
-    "license": "Creative Commons Attribution 3.0 (CC BY 3.0)",
-    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Big_Buck_Bunny_alt.webm",
-    "attribution": "© copyright 2008, Blender Foundation / www.bigbuckbunny.org",
-    "requiresFullCredits": true
+    "synopsis": "Um coelho gigante e tranquilo tenta aproveitar um dia ensolarado, mas pequenos animais travessos atrapalham sua paz. Curta-metragem aberto criado pela Blender Foundation."
+  },
+  {
+    "id": "movie-Thor-Ragnarok",
+    "title": "Thor: Ragnarok",
+    "originalTitle": "Thor: Ragnarok",
+    "type": "movie",
+    "genre": "Ação · Aventura · Comédia · Ficção científica",
+    "year": 2017,
+    "rating": "12",
+    "duration": "2h 11min",
+    "art": "marvel",
+    "poster": "https://image.tmdb.org/t/p/w500/2K45Fp6koAVoeeYS6aMb9BeNt4F.jpg",
+    "backdrop": "https://image.tmdb.org/t/p/w1280/vLmHH8jAy8Jq8uBsLucd3592WGh.jpg",
+    "featured": true,
+    "trailer": {
+      "site": "YouTube",
+      "type": "Trailer",
+      "key": "UvNnqWLruXA",
+      "official": true
+    },
+    "isTMDB": true,
+    "tmdbId": 284053,
+    "tmdbType": "movie",
+    "synopsis": "Thor está preso do outro lado do universo. Ele precisa correr contra o tempo para voltar a Asgard e parar Ragnarok, a destruição de seu mundo, que está nas mãos da poderosa e implacável vilã Hela."
   }
 ]

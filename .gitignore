@@ -1,0 +1,17 @@
+# Segredos e configuração local
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+
+# Cloudflare / Node
+.wrangler/
+node_modules/
+
+# Conteúdo VOD local não incluído na publicação
+/assets/vod/big-buck-bunny-1080p-normalized.mp4
+
+# Sistema operacional
+.DS_Store
+Thumbs.db

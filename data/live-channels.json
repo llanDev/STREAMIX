@@ -1,0 +1,21 @@
+{
+  "available": [],
+  "candidates": [
+    {
+      "id": "tv-camara",
+      "name": "TV Câmara",
+      "category": "TV legislativa",
+      "status": "pending-manual-validation",
+      "sourcePageUrl": "https://www2.camara.leg.br/camaranoticias/tv/aoVivo.html",
+      "embedUrl": "https://www2.camara.leg.br/camaranoticias/tv/embedAoVivo.html"
+    },
+    {
+      "id": "canal-gov",
+      "name": "Canal Gov",
+      "category": "Comunicação pública",
+      "status": "pending-manual-validation",
+      "sourcePageUrl": "https://canalgov.ebc.com.br/ao-vivo",
+      "embedUrl": "https://aovivo.ebc.com.br/embed-canalgov.html?autoplay=1&v=2"
+    }
+  ]
+}
